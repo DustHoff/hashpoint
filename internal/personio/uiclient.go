@@ -22,8 +22,8 @@ type HTTPDoer interface {
 
 // UIClient talks to the Personio internal/UI API on behalf of an
 // interactively-authenticated user. All requests carry the session cookies
-// captured during login plus the matching x-athena-xsrf-token header derived
-// from the XSRF cookie value (URL-decoded).
+// captured during login plus, if Personio set an XSRF cookie, the matching
+// x-athena-xsrf-token header derived from its value (URL-decoded).
 type UIClient struct {
 	BaseURL string
 	Session *Session

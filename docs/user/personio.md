@@ -18,7 +18,7 @@ im Windows Credential Manager hinterlegt.
 
 > Es werden **keine** Anmeldedaten (Benutzername/Passwort/MFA-Code) an den
 > TimeTracker übertragen. Er sieht nur die nach erfolgreicher Anmeldung
-> gesetzten Cookies und den CSRF-Token.
+> gesetzten Cookies (und, falls Personio eines setzt, das CSRF-Token).
 
 ## Voraussetzungen
 
@@ -214,7 +214,7 @@ Wer das Cookie selber inspizieren möchte:
 Hashpoint kann durch [Plugins](../plugins/README.md) erweitert werden.
 Plugins laufen als eigene Prozesse und können den Host bitten, ihnen
 die aktuelle Personio-Session weiterzureichen — über dieselben Cookies
-und denselben CSRF-Token, mit denen Hashpoint selbst die Synchronisation
+(und ggf. dasselbe CSRF-Token), mit denen Hashpoint selbst die Synchronisation
 fährt. Damit kann ein Plugin beliebige Aufrufe gegen die Personio-UI-API
 in Ihrem Namen tätigen (zum Beispiel um Auswertungen zu ziehen oder
 zusätzliche Daten zu pushen).
