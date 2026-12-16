@@ -27,7 +27,12 @@ Cookie-based, replayed on every request:
 - **CSRF header** `x-athena-xsrf-token` (`uiclient.go:269`). Its value is the
   **URL-decoded** value of the `XSRF-TOKEN` cookie (`session.go`, via
   `url.QueryUnescape`; fallback: any cookie whose name contains `xsrf`/`csrf`). If
-  no XSRF cookie is present after login, the session is rejected.
+  there is no XSRF cookie, the header is omitted.
+
+  > **XSRF cookie gone (Dec 2026):** Personio no longer issues the cookie. The web
+  > app already worked without the header before that (HAR captures from October
+  > 2026, including the attendance write). It is therefore optional; a captured
+  > session is judged by endpoint 1 alone.
 
 ### HTTP client
 
@@ -147,7 +152,6 @@ Replaces all periods of one local calendar day. `track.go` (`TrackPeriodsOnDay`)
 
 1. **401** or **403** on any call (`uiclient.go`).
 2. A **3xx** whose `Location` starts with `/login` or contains `/auth`.
-3. **Missing XSRF cookie** after login.
 
 Callers treat `errors.Is(err, ErrSessionExpired)` as: purge the stored session and
 send the user (or plugin) back through an interactive login — never silently retry

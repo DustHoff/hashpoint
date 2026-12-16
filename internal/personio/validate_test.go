@@ -44,6 +44,28 @@ func TestValidateAt_Success200(t *testing.T) {
 	}
 }
 
+// Personio no longer issues an XSRF cookie. Such a session must validate, and
+// the header must be absent rather than sent empty.
+func TestValidateAt_WithoutXSRFCookie(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, ok := r.Header[http.CanonicalHeaderKey("x-athena-xsrf-token")]; ok {
+			t.Errorf("unexpected XSRF header: %q", got)
+		}
+		if c, err := r.Cookie("PERSONIO_SESSION"); err != nil || c.Value != "session-value" {
+			t.Errorf("session cookie not replayed: %v, %v", c, err)
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	sess := fakeSession()
+	sess.Cookies = sess.Cookies[1:] // drop XSRF-TOKEN
+	if err := validateAt(context.Background(), &http.Client{Timeout: 5 * time.Second}, srv.URL, sess); err != nil {
+		t.Fatalf("expected success, got %v", err)
+	}
+}
+
 func TestValidateAt_401IsExpired(t *testing.T) {
 	t.Parallel()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

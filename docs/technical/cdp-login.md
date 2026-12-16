@@ -39,8 +39,10 @@ after the cookies are captured.
 3. Read cookies with `network.GetCookies` and keep only Personio-domain cookies
    (`auth_cdp.go:199`), mapping each to a `SessionCookie`
    (`Name, Value, Domain, Path, Expires, Secure, HTTPOnly, SameSite`).
-4. Assemble `Session{ Tenant, AppHost, Cookies, CapturedAt }`. If no `XSRF-TOKEN`
-   cookie is present the login is treated as failed.
+4. Assemble `Session{ Tenant, AppHost, Cookies, CapturedAt }`
+   (`sessionFromCookies`). Only an empty cookie set counts as a failed login; a
+   missing `XSRF-TOKEN` cookie does not, because Personio stopped issuing it in
+   December 2026.
 5. Validate the fresh session with a `GET /api/v1/navigation/context` (redirect to
    `/login` or 401/403 ⇒ `ErrSessionExpired`), then resolve and store the employee
    id. See [personio-api.md](personio-api.md).

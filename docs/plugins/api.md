@@ -437,7 +437,7 @@ and forge an authenticated request.
 ```go
 type PersonioSession struct {
     AppHost    string           // e.g. "acme.app.personio.com"
-    CSRFToken  string           // send as the "x-athena-xsrf-token" header
+    CSRFToken  string           // send as "x-athena-xsrf-token" header; may be empty → omit it
     Cookies    []PersonioCookie // replay via http.CookieJar
     CapturedAt time.Time        // informational; the host has already gated freshness
 }
@@ -476,7 +476,9 @@ client := &http.Client{Jar: jar, Timeout: 15 * time.Second}
 req, _ := http.NewRequestWithContext(ctx, "GET",
     "https://"+sess.AppHost+"/api/v1/navigation/context", nil)
 req.Header.Set("Accept", "application/json")
-req.Header.Set("x-athena-xsrf-token", sess.CSRFToken)
+if sess.CSRFToken != "" { // Personio stopped issuing it in December 2026
+    req.Header.Set("x-athena-xsrf-token", sess.CSRFToken)
+}
 
 resp, err := client.Do(req)
 // … 401 / 403 ⇒ re-request via host.RequestPersonioSession(ctx)

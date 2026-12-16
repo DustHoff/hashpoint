@@ -5,9 +5,9 @@
 // Personio web UI. The interactive login happens out-of-process: we drive a
 // real Chrome instance via the Chrome DevTools Protocol (see auth_cdp.go),
 // then capture the resulting session cookies and store them in the Windows
-// Credential Manager. All API calls then ride on top of those cookies and
-// echo the XSRF-TOKEN value back as the X-CSRF-Token header — the same
-// pattern the Personio JS frontend uses.
+// Credential Manager. All API calls then ride on top of those cookies. If
+// Personio also set an XSRF cookie, its value is echoed back as the
+// x-athena-xsrf-token header.
 package personio
 
 import (
@@ -95,7 +95,8 @@ func (s Session) HTTPCookies() []*http.Cookie {
 // header. Personio uses a Laravel-style URL-encoded cookie called
 // "XSRF-TOKEN"; we URL-decode it before returning. As a defensive fallback
 // any cookie whose name contains "xsrf" or "csrf" is considered. Returns
-// "" if no such cookie is present.
+// "" if no such cookie is present — the normal case since December 2026, when
+// Personio stopped issuing it; callers then omit the header.
 func (s Session) XSRFToken() string {
 	pick := func(name string) (string, bool) {
 		for _, c := range s.Cookies {

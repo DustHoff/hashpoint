@@ -95,23 +95,36 @@ func Login(ctx context.Context, cfg LoginConfig) (*LoginResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read cookies: %w", err)
 	}
-	cfg.Logger.Info("personio login: captured cookies", "count", len(cookies), "app_host", appHost)
-
-	sess := &Session{
-		Tenant:     tenant,
-		AppHost:    appHost,
-		Cookies:    filterPersonioCookies(cookies),
-		CapturedAt: time.Now().UTC(),
+	sess, err := sessionFromCookies(tenant, appHost, cookies)
+	if err != nil {
+		return nil, err
 	}
-	if sess.XSRFToken() == "" {
-		return nil, errors.New("personio login: no XSRF/CSRF cookie captured — login may have failed")
-	}
+	cfg.Logger.Info("personio login: captured cookies",
+		"count", len(sess.Cookies), "app_host", appHost, "xsrf_cookie", sess.XSRFToken() != "")
 
 	// Closing the browser context closes the Chrome window.
 	cancelTimeout()
 	cancelBrowser()
 
 	return &LoginResult{Session: sess}, nil
+}
+
+// sessionFromCookies assembles the Session from the cookies read out of the
+// browser. A missing XSRF cookie is deliberately not an error: Personio
+// stopped issuing it in December 2026 and its own web app no longer sends the
+// matching header. Whether the cookies really authenticate is decided by
+// Validate, not by the name of a cookie.
+func sessionFromCookies(tenant, appHost string, cookies []*network.Cookie) (*Session, error) {
+	kept := filterPersonioCookies(cookies)
+	if len(kept) == 0 {
+		return nil, errors.New("no Personio cookies captured — login may have failed")
+	}
+	return &Session{
+		Tenant:     tenant,
+		AppHost:    appHost,
+		Cookies:    kept,
+		CapturedAt: time.Now().UTC(),
+	}, nil
 }
 
 // waitForAuthenticated polls the current URL until the user has completed

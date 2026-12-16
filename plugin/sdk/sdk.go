@@ -666,7 +666,9 @@ type PersonioSession struct {
 	// All UI-API requests run against https://<AppHost>/…
 	AppHost string
 	// CSRFToken is the URL-decoded XSRF cookie value; echo it as the
-	// "x-athena-xsrf-token" header on every state-changing request.
+	// "x-athena-xsrf-token" header on every state-changing request. Empty
+	// when Personio set no such cookie (the normal case since December
+	// 2026) — omit the header then; the session is still usable.
 	CSRFToken string
 	// Cookies are the full set of cookies the host captured for the
 	// .personio.de / .personio.com domains. Replay them via http.CookieJar.
