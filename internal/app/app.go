@@ -1175,8 +1175,18 @@ func (a *App) maybeTriggerAutoRelogin() {
 	a.personioSrc.TriggerAutoRelogin()
 }
 
-// PersonioLogin launches an interactive Chrome session for login.
+// PersonioLogin launches an interactive Chrome session for login. Failures
+// are logged here as well as returned: the frontend only shows them
+// transiently, which left failed logins without any trace in the log file.
 func (a *App) PersonioLogin() error {
+	err := a.personioLogin()
+	if err != nil {
+		a.logger.Warn("app: PersonioLogin failed", "err", err)
+	}
+	return err
+}
+
+func (a *App) personioLogin() error {
 	cfg := a.GetConfig()
 	tenant := strings.TrimSpace(cfg.Personio.Tenant)
 	a.logger.Info("app: PersonioLogin started")
